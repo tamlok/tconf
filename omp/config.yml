@@ -1,8 +1,8 @@
 modelRoles:
-  default: github-copilot/gemini-4-neom-1m:high
+  default: github-copilot/gemini-4-neon-1m:high
   smol: github-copilot/gpt-6-luna-1m:low
-  slow: github-copilot/gemini-4-neom-1m:high
-  plan: github-copilot/gemini-4-neom-1m:high
+  slow: github-copilot/gemini-4-neon-1m:high
+  plan: github-copilot/gemini-4-neon-1m:high
   advisor: github-copilot/gpt-6-astra-1m:high
 symbolPreset: unicode
 composer:
