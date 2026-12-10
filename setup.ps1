@@ -33,13 +33,6 @@ function Setup-Config
     Remove-If-Link "$HOME\.wezterm.lua"
     Copy-Item -Force "$PSScriptRoot\wezterm.lua" "$HOME\.wezterm.lua"
 
-    $nushellFolder = "$HOME\AppData\Roaming\nushell"
-    New-Item -ItemType Directory -Force -Path $nushellFolder | Out-Null
-    Remove-If-Link "$nushellFolder\env.nu"
-    Copy-Item -Force "$PSScriptRoot\nushell\env.nu" "$nushellFolder\env.nu"
-    Remove-If-Link "$nushellFolder\config.nu"
-    Copy-Item -Force "$PSScriptRoot\nushell\config.nu" "$nushellFolder\config.nu"
-
     # OMP keeps sessions and settings alongside its tracked configuration.
     $ompFolder = "$HOME\.omp\agent"
     New-Item -ItemType Directory -Force -Path $ompFolder | Out-Null
@@ -129,8 +122,6 @@ function Main
     if ($newNvim) {
         Setup-Neovim
     }
-
-    Scoop-Install -command "nu" -package "nu"
 
     Scoop-Install -command "herdr" -package "herdr"
 

@@ -6,7 +6,6 @@ mouse_capture = true
 copy_on_select = false
 
 [terminal]
-default_shell = "nu"
 new_cwd = "~"
 
 [keys]

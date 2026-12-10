@@ -89,7 +89,7 @@ pkg_install_tools() { pkg_dispatch install_tools; }
 ubuntu_bootstrap() {
     log "Updating apt package index"
     sudo apt-get update -y
-    # Prerequisites for adding 3rd-party apt repos (e.g. Nushell).
+    # Prerequisites for adding 3rd-party apt repos and downloading tools.
     sudo apt-get install -y ca-certificates curl gnupg
 }
 
@@ -127,24 +127,7 @@ ubuntu_pkg_install() {
 ubuntu_install_tools() {
     install_neovim            # official prebuilt release (apt's is too old)
     install_omp               # oh-my-pi coding agent (omp.sh install script)
-    ubuntu_install_nushell    # official apt.fury.io repository
     install_zellij            # cargo (recommended) or prebuilt binary
-}
-
-# https://www.nushell.sh/book/installation.html (Debian & Ubuntu)
-ubuntu_install_nushell() {
-    if command -v nu >/dev/null 2>&1; then
-        log "nushell already installed"
-        return 0
-    fi
-    log "Adding Nushell apt repository (apt.fury.io)"
-    sudo install -d -m 0755 /etc/apt/keyrings
-    curl -fsSL https://apt.fury.io/nushell/gpg.key \
-        | sudo gpg --dearmor -o /etc/apt/keyrings/fury-nushell.gpg
-    echo "deb [signed-by=/etc/apt/keyrings/fury-nushell.gpg] https://apt.fury.io/nushell/ /" \
-        | sudo tee /etc/apt/sources.list.d/fury-nushell.list >/dev/null
-    sudo apt-get update -y
-    sudo apt-get install -y nushell
 }
 
 # ----- macOS driver (Homebrew) -------------------------------------------
@@ -187,12 +170,6 @@ macos_pkg_install() {
 
 # On macOS everything is available via Homebrew (the documented method).
 macos_install_tools() {
-    if ! command -v nu >/dev/null 2>&1; then
-        log "Installing nushell via Homebrew"
-        brew install nushell || warn "nushell install failed"
-    else
-        log "nushell already installed"
-    fi
     if ! command -v zellij >/dev/null 2>&1; then
         log "Installing zellij via Homebrew"
         brew install zellij || warn "zellij install failed"
@@ -299,14 +276,6 @@ install_config() {
     log "Installed config: $dest"
 }
 
-nushell_config_dir() {
-    if [ "$OS" = "macos" ]; then
-        echo "$HOME/Library/Application Support/nushell"
-    else
-        echo "$CONFIG_HOME/nushell"
-    fi
-}
-
 setup_config() {
     # wezterm
     install_config "wezterm.lua" "$CONFIG_HOME/wezterm/wezterm.lua"
@@ -317,12 +286,6 @@ setup_config() {
     # Remove the retired continuous-advisor guidance, leaving other OMP state intact.
     rm -f "$HOME/.omp/agent/WATCHDOG.md"
     install_config "omp/config.yml" "$HOME/.omp/agent/config.yml"
-
-    # nushell
-    local nu_dir
-    nu_dir="$(nushell_config_dir)"
-    install_config "nushell/env.nu" "$nu_dir/env.nu"
-    install_config "nushell/config.nu" "$nu_dir/config.nu"
 
     # copilot CLI (~/.copilot is not XDG-based)
     install_config "copilot/settings.json" "$HOME/.copilot/settings.json"
@@ -393,7 +356,7 @@ main() {
     pkg_bootstrap
     pkg_install neovim ripgrep ctags gtags sqlite3 python node git fontconfig
 
-    # Tools not in the default repos (omp, nushell, zellij),
+    # Tools not in the default repos (omp, zellij),
     # installed via each platform's recommended method.
     pkg_install_tools
 

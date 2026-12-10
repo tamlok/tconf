@@ -192,14 +192,11 @@ also appears inside the `billing.token_prices.long_context` block on a
 
 There is **no** setting that starts a session in autopilot. `stayInAutopilot`
 only keeps you there between tasks; the initial mode comes from `--autopilot`
-(or `--mode autopilot`), which is supplied by the nushell alias in
-`nushell/config.nu` together with `--allow-all-tools` (autopilot auto-denies
-anything needing approval, and `--allow-all-tools` is the flag its help text
-names as required). The alias deliberately does **not** use `--yolo`, which is
+(or `--mode autopilot`), which requires `--allow-all-tools` (autopilot
+auto-denies anything needing approval, and `--allow-all-tools` is the flag its
+help text names as required). Do **not** use `--yolo`, which is
 `--allow-all-tools --allow-all-paths --allow-all-urls` — that would disable file
-path verification and make the `allowedUrls` list dead configuration. The alias
-is nushell-only; `copilot` launched from pwsh starts interactive. Escape hatch:
-`^copilot ...`.
+path verification and make the `allowedUrls` list dead configuration.
 
 Do not add `logLevel: "all"` to the tracked settings: it persists full prompts,
 tool calls and verbatim file contents to unrotated plaintext under
@@ -228,7 +225,7 @@ unsupported `PLATFORM` fails fast with a message naming the functions to add.
 3. `<id>_pkg_install <generic>...` — translate generics via `<id>_pkg_name` and
    install them with the distro's package manager.
 4. `<id>_install_tools` — install tools not in the default repos
-   (`omp`, `nushell`, `zellij`) using each project's documented method.
+   (`omp`, `zellij`) using each project's documented method.
 
 ### Guidelines
 - Reuse the shared helpers `install_omp` (official install script) and

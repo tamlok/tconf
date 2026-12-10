@@ -13,15 +13,15 @@ From the repository root:
 ./setup.sh config
 ```
 
-These deploy the tracked WezTerm, Nushell, OMP (including the checkpoint
-reviewer), GitHub Copilot CLI, and Zellij configs. Re-running overwrites those
-configs. Claude, Kilo, OpenCode, and Windows Terminal configs are no longer
+These deploy the tracked WezTerm, OMP (including the checkpoint reviewer),
+GitHub Copilot CLI, and Zellij configs. Re-running overwrites those configs.
+Claude, Kilo, Nushell, OpenCode, and Windows Terminal configs are no longer
 managed; existing copies are left untouched.
 
 Omit `-Action config` (Windows) or `config` (Linux/macOS) to also run the existing
 package/tool and font installation steps.
-Full setup no longer installs or upgrades Kilo or OpenCode; existing installations
-are left untouched.
+Full setup no longer installs or upgrades Kilo, Nushell, or OpenCode; existing
+installations are left untouched.
 Full setup includes the SQLite CLI: Scoop's `sqlite` on Windows, `sqlite3` on
 Ubuntu, and Homebrew's `sqlite` on macOS. Config-only setup does not install it.
 Homebrew's formula is keg-only; setup does not change PATH to override macOS's
@@ -39,7 +39,7 @@ Herdr's mouse UI remains enabled with `ui.mouse_capture = true`.
 Automatic copying is disabled with `ui.copy_on_select = false`: drag or
 double-click selections remain until `Ctrl+C` (or `Cmd+C` when forwarded by
 the host terminal) copies and clears them.
-New panes use `nu` and start in the user home directory (`terminal.new_cwd = "~"`).
+New panes use the default shell and start in the user home directory (`terminal.new_cwd = "~"`).
 Use `"~"`, not `"home"`: Herdr 0.9.5's `"home"` policy only checks `HOME`, which
 may be unset on Windows; tilde expansion resolves `USERPROFILE` instead.
 After deploying, run `herdr server reload-config`. Existing panes keep their
