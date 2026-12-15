@@ -30,22 +30,26 @@ This workflow applies to the primary implementer, not to the reviewer itself or 
 ### Review checkpoints
 
 1. **Plan ready, before edits:** finish the scope, approach, affected files, and verification plan, then invoke `task` with `agent: "checkpoint-reviewer"` and a PLAN assignment. Resolve material findings before starting implementation.
-2. **Implementation ready, before delivery or commit:** finish the changes and run the relevant verification, then invoke the same agent with an IMPLEMENTATION assignment. Resolve material findings and rerun affected verification; request a targeted follow-up review when fixes materially change the reviewed result.
+2. **Implementation ready, before delivery or commit:** finish the changes and run the relevant verification, then invoke the same agent with an IMPLEMENTATION assignment.
+3. **Mandatory follow-up review after fixes:** whenever an IMPLEMENTATION review reports any `blocker` or `concern` and code is edited in response — or if any file is edited after a review — rerun affected verification and invoke a targeted follow-up `checkpoint-reviewer` pass before committing or delivering. Never commit unreviewed fixes.
 
-Each assignment must include the user requirements, checkpoint type, completed plan, exact file scope, and any relevant diff and verification evidence (or a readable artifact containing them). Subagents do not inherit the conversation. Tell the reviewer to skip formatters, linters, builds, and test suites; the primary owns verification.
+Each assignment must include the user requirements, checkpoint type, completed plan, exact file scope, and verification evidence. Subagents do not inherit the conversation. Tell the reviewer to skip formatters, linters, builds, and test suites; the primary owns verification.
+
+For every IMPLEMENTATION and follow-up review:
+- **MUST attach the exact verbatim `git diff`** covering every modified file (including modified submodules), inline or in a readable `local://` artifact. A prose summary MUST NOT replace the diff.
+- **MUST instruct the reviewer to audit every deleted or replaced line** in the diff for accidental drops (e.g., widget/layout mounting, signal connections, cleanup, guards).
 
 The agent declares `blocking: true`. Stop all writers to the reviewed files and wait for its report; do not keep editing while it reviews. Invocation at these checkpoints is an instruction-level requirement, not an automatic runtime trigger. A failed or unavailable review is not approval: report the blocker rather than silently skipping it.
 
 Treat review findings according to severity:
-- A `blocker` must be resolved before proceeding past the checkpoint.
-- A `concern` must be investigated and either addressed or explicitly shown not to apply.
+- A `blocker` must be resolved before proceeding past the checkpoint (and re-reviewed before commit).
+- A `concern` must be investigated and either addressed (and re-reviewed if code changed) or explicitly shown not to apply.
 - A `nit` is non-blocking and should be applied only when worthwhile.
-
 ### OMP overrides
 
 - **Worktrees**: ignore the git-stash and manual `git worktree` flows in
   `using-git-worktrees` / `finishing-a-development-branch`. Use OMP-managed worktrees
-  and honor rule 14 (no separate worktree unless requested). Never `git stash` because
+  and honor rule 15 (no separate worktree unless requested). Never `git stash` because
   stashes are shared across worktrees.
 - **Code review**: `requesting-code-review` / `receiving-code-review` map onto the
-  checkpoint workflow above (rules 16-17). Use `checkpoint-reviewer`, not the continuous advisor.
+  checkpoint workflow above (rules 17-18). Use `checkpoint-reviewer`, not the continuous advisor.
