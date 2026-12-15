@@ -66,16 +66,19 @@ Experimental pane history is enabled. Zellij remains configured.
 
 ## OMP
 
-`omp/config.yml` uses `github-copilot/gemini-4-neon-1m:high` for the `default`,
+`omp/config.yml` uses `github-copilot/gpt-6.3-astra-1m:high` for the `default`,
 `slow`, and `plan` roles, and `github-copilot/gpt-6-luna-1m:low` for `smol`.
-The checkpoint reviewer uses `github-copilot/gpt-6-astra-1m:high` via the
+The checkpoint reviewer uses `github-copilot/gemini-4-neon-1m:high` via the
 `advisor` role; the continuous advisor remains disabled.
 
-Use the exact `gemini-4-neon-1m` selector: the installed OMP catalog reports
-1,048,576 context tokens for it, versus 265,536 for `gemini-4-neon`. The explicit
-1M variant works with `extendedContext: false`; no context override is needed.
-Inspect the current metadata with `omp models find neon --json`. This checks
-OMP's context budget, not server acceptance of a million-token request.
+Use the exact `-1m` selectors (`gpt-6.3-astra-1m` and `gemini-4-neon-1m`): the
+installed OMP catalog reports 1,050,000 context tokens for `gpt-6.3-astra-1m`
+(versus 400,000 for `gpt-6.3-astra`) and 1,048,576 for `gemini-4-neon-1m`
+(versus 265,536 for `gemini-4-neon`). The explicit 1M variants work with
+`extendedContext: false`; no context override is needed. Inspect the current
+metadata with `omp models find astra --json` and `omp models find neon --json`.
+This checks OMP's context budget, not server acceptance of a million-token
+request.
 
 Deploying a new default does not switch an existing session's active model.
-Start a fresh session or select `github-copilot/gemini-4-neon-1m` with `/model`.
+Start a fresh session or select `github-copilot/gpt-6.3-astra-1m` with `/model`.
