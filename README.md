@@ -66,9 +66,9 @@ Experimental pane history is enabled. Zellij remains configured.
 
 ## OMP
 
-`omp/config.yml` uses `github-copilot/gpt-6.3-astra-1m:high` for the `default`,
+`omp/config.yml` uses `github-copilot/gemini-4-neon-1m:high` for the `default`,
 `slow`, and `plan` roles, and `github-copilot/gpt-6-luna-1m:low` for `smol`.
-The checkpoint reviewer uses `github-copilot/gemini-4-neon-1m:high` via the
+The checkpoint reviewer uses `github-copilot/gpt-6.3-astra-1m:high` via the
 `advisor` role; the continuous advisor remains disabled.
 
 Use the exact `-1m` selectors (`gpt-6.3-astra-1m` and `gemini-4-neon-1m`): the
@@ -81,4 +81,4 @@ This checks OMP's context budget, not server acceptance of a million-token
 request.
 
 Deploying a new default does not switch an existing session's active model.
-Start a fresh session or select `github-copilot/gpt-6.3-astra-1m` with `/model`.
+Start a fresh session or select `github-copilot/gemini-4-neon-1m` with `/model`.
