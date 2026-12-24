@@ -79,7 +79,8 @@ inheritance for new tabs and splits started from shimmed CLI tools. If a shimmed
 tool is running when switching shims, close it and re-run `scoop reset <app>`.
 
 `keys.json` keeps each platform's default shortcuts and layers the same `Ctrl+G`
-prefix shortcuts as Herdr TUI on top (`ctrl-g t` new tab, `ctrl-g {`/`}` previous/next
+prefix shortcuts as Herdr TUI on top (`ctrl-g t` new tab, `ctrl-g o` new tab with
+`omp`, `ctrl-g a` new tab with `agency copilot`, `ctrl-g {`/`}` previous/next
 space, `ctrl-g [`/`]` previous/next agent, `ctrl-g shift+1..9` focus agent, `ctrl-g 1..9`
 and `ctrl-g p`/`n` tabs, `ctrl-g h`/`j`/`k`/`l` pane focus, `ctrl-g v`/`-` split,
 `ctrl-g x`/`z`/`b` close/zoom/sidebar, `ctrl-g w`/`s`/`?` picker/settings/help,

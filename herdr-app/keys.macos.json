@@ -93,6 +93,8 @@
     "ctrl-g *": "agent.select:8",
     "ctrl-g (": "agent.select:9",
     "ctrl-g t": "tab.new",
+    "ctrl-g o": { "command": "tab.new", "args": { "argv": ["omp"] } },
+    "ctrl-g a": { "command": "tab.new", "args": { "argv": ["agency", "copilot"] } },
     "ctrl-g shift-t": "tab.rename",
     "ctrl-g p": "tab.prev",
     "ctrl-g n": "tab.next",
