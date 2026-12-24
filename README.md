@@ -71,6 +71,13 @@ Both full setup and config-only setup copy `herdr-app/keys.json` (Windows/Linux)
 `XDG_CONFIG_HOME/herdr-app`, else `~/.config/herdr-app`. Only `keys.json` is
 managed; `settings.json`, layouts, and mods are left untouched.
 
+On Windows, full setup also configures Scoop to use its 64-bit AnyCPU `scoopcs`
+shim (`scoop config shim scoopcs`, followed by `scoop reset *` when switching
+from another shim). Scoop's default `kiennq` shim is 32-bit (WOW64), which
+`herdr-core` skips when reading `foreground.cwd`, breaking working-directory
+inheritance for new tabs and splits started from shimmed CLI tools. If a shimmed
+tool is running when switching shims, close it and re-run `scoop reset <app>`.
+
 `keys.json` keeps each platform's default shortcuts and layers the same `Ctrl+G`
 prefix shortcuts as Herdr TUI on top (`ctrl-g t` new tab, `ctrl-g {`/`}` previous/next
 space, `ctrl-g [`/`]` previous/next agent, `ctrl-g shift+1..9` focus agent, `ctrl-g 1..9`

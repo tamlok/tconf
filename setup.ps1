@@ -143,6 +143,8 @@ function Main
 
     Check-Admin
 
+    Ensure-Scoop-Shim -shim "scoopcs"
+
     $newNvim = Scoop-Install -command "nvim" -package "neovim"
     if ($newNvim) {
         Setup-Neovim
@@ -278,6 +280,23 @@ function Ensure-Scoop-Bucket
     } else {
         scoop bucket add $bucket | Out-Host
     }
+}
+
+function Ensure-Scoop-Shim
+{
+    Param([string]$shim)
+
+    $currentShim = (scoop config shim 2>$null | Out-String).Trim()
+    if ($currentShim -eq $shim) {
+        return
+    }
+
+    # Herdr's Windows foreground CWD tracking skips 32-bit (WOW64) processes,
+    # which excludes Scoop's default 32-bit kiennq shim. Use the AnyCPU scoopcs
+    # shim so shimmed CLI tools run as 64-bit processes on x64 Windows.
+    Write-Host "Configuring scoop shim to $shim"
+    scoop config shim $shim | Out-Host
+    scoop reset * | Out-Host
 }
 
 function Scoop-Install
