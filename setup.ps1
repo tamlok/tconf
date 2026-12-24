@@ -67,6 +67,30 @@ function Setup-Config
     New-Item -ItemType Directory -Force -Path $herdrFolder | Out-Null
     Remove-If-Link "$herdrFolder\config.toml"
     Copy-Item -Force "$PSScriptRoot\herdr\config.toml" "$herdrFolder\config.toml"
+
+    # Herdr desktop app: only keys.json is tracked; settings.json, layouts, mods,
+    # and runtime state live in the same folder and must not be cleared.
+    # Match herdr-app's app_dir() resolution, checking User/Machine env vars too
+    # so a fresh Scoop install in this session picks up HERDR_APP_HOME immediately.
+    $herdrAppFolder = $env:HERDR_APP_HOME
+    if (-Not $herdrAppFolder) {
+        $herdrAppFolder = [Environment]::GetEnvironmentVariable("HERDR_APP_HOME", "User")
+    }
+    if (-Not $herdrAppFolder) {
+        $herdrAppFolder = [Environment]::GetEnvironmentVariable("HERDR_APP_HOME", "Machine")
+    }
+    if (-Not $herdrAppFolder) {
+        $xdgConfig = $env:XDG_CONFIG_HOME
+        if ($xdgConfig) {
+            $herdrAppFolder = Join-Path $xdgConfig "herdr-app"
+        } else {
+            $herdrAppFolder = Join-Path $HOME ".config\herdr-app"
+        }
+    }
+    New-Item -ItemType Directory -Force -Path $herdrAppFolder | Out-Null
+    Write-Host "Copying config to $herdrAppFolder"
+    Remove-If-Link "$herdrAppFolder\keys.json"
+    Copy-Item -Force "$PSScriptRoot\herdr-app\keys.json" "$herdrAppFolder\keys.json"
 }
 
 function Setup-Env
@@ -112,9 +136,10 @@ function Main
         irm get.scoop.sh | iex
 
         Refresh-Env
-        scoop bucket add extras
-        scoop bucket add versions
     }
+
+    Ensure-Scoop-Bucket -bucket "extras"
+    Ensure-Scoop-Bucket -bucket "versions"
 
     Check-Admin
 
@@ -124,6 +149,7 @@ function Main
     }
 
     Scoop-Install -command "herdr" -package "herdr"
+    Scoop-Install -command "herdr-app" -package "herdr-app"
 
     # Scoop-Install -command "wezterm" -package "wezterm-nightly"
 
@@ -235,6 +261,23 @@ function Check-Command-Exists
     }
 
     return $true
+}
+
+function Ensure-Scoop-Bucket
+{
+    Param([string]$bucket, [string]$repo = '')
+
+    $buckets = @(scoop bucket list 2>$null | ForEach-Object { $_.Name })
+    if ($buckets -contains $bucket) {
+        return
+    }
+
+    Write-Host "Adding scoop bucket $bucket"
+    if ($repo -ne '') {
+        scoop bucket add $bucket $repo | Out-Host
+    } else {
+        scoop bucket add $bucket | Out-Host
+    }
 }
 
 function Scoop-Install

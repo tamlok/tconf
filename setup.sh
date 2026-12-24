@@ -128,6 +128,7 @@ ubuntu_install_tools() {
     install_neovim            # official prebuilt release (apt's is too old)
     install_omp               # oh-my-pi coding agent (omp.sh install script)
     install_zellij            # cargo (recommended) or prebuilt binary
+    install_herdr_app         # official installer (https://releases.herdr.dev/app/install.sh)
 }
 
 # ----- macOS driver (Homebrew) -------------------------------------------
@@ -177,6 +178,14 @@ macos_install_tools() {
         log "zellij already installed"
     fi
     install_omp     # oh-my-pi coding agent (omp.sh install script)
+    if ! command -v herdr-app >/dev/null 2>&1 \
+        && [ ! -d "/Applications/Herdr.app" ] \
+        && [ ! -d "$HOME/Applications/Herdr.app" ]; then
+        log "Installing herdr-app via Homebrew"
+        brew install --cask herdr-app || warn "herdr-app install failed"
+    else
+        log "herdr-app already installed"
+    fi
 }
 
 # --------------------------------------------------------------------------
@@ -195,6 +204,17 @@ install_omp() {
     fi
     log "Installing oh-my-pi (omp)"
     curl -fsSL https://omp.sh/install | sh || warn "oh-my-pi install failed"
+}
+
+# https://github.com/herdrdev/herdr-app  (official install script, Linux + macOS)
+# Installs herdr-app into ~/.local/bin (and herdr-core if missing).
+install_herdr_app() {
+    if [ -x "$LOCAL_BIN/herdr-app" ] || command -v herdr-app >/dev/null 2>&1; then
+        log "herdr-app already installed"
+        return 0
+    fi
+    log "Installing herdr-app"
+    curl -fsSL https://releases.herdr.dev/app/install.sh | sh || warn "herdr-app install failed"
 }
 
 # https://zellij.dev/documentation/installation
@@ -297,6 +317,13 @@ setup_config() {
         [ -e "$layout" ] || continue
         install_config "zellij/$(basename "$layout")" "$CONFIG_HOME/zellij/layouts/$(basename "$layout")"
     done
+
+    # herdr-app (only keys.json is tracked; settings.json and mods stay untouched)
+    local herdr_app_keys="herdr-app/keys.json"
+    if [ "$OS" = "macos" ]; then
+        herdr_app_keys="herdr-app/keys.macos.json"
+    fi
+    install_config "$herdr_app_keys" "${HERDR_APP_HOME:-$CONFIG_HOME/herdr-app}/keys.json"
 
     git config --global user.name "Le Tan"
     git config --global user.email "tamlokveer@gmail.com"

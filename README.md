@@ -14,7 +14,7 @@ From the repository root:
 ```
 
 These deploy the tracked WezTerm, OMP (including the checkpoint reviewer),
-GitHub Copilot CLI, and Zellij configs. Re-running overwrites those configs.
+GitHub Copilot CLI, Herdr App (`keys.json`), and Zellij configs. Re-running overwrites those configs.
 Claude, Kilo, Nushell, OpenCode, and Windows Terminal configs are no longer
 managed; existing copies are left untouched.
 
@@ -63,6 +63,24 @@ rather than Shift plus a bracket. On a US layout, press `Ctrl+G`, release Ctrl,
 then press `Shift+[` or `Shift+]`.
 
 Experimental pane history is enabled. Zellij remains configured.
+
+## Herdr App
+
+Full setup installs `herdr-app` via Scoop (`extras/herdr-app`) on Windows, Homebrew
+(`brew install --cask herdr-app`) on macOS, and the official installer on Ubuntu.
+Both full setup and config-only setup copy `herdr-app/keys.json` (Windows/Linux) or
+`herdr-app/keys.macos.json` (macOS) to `keys.json` under `HERDR_APP_HOME`, else
+`XDG_CONFIG_HOME/herdr-app`, else `~/.config/herdr-app`. Only `keys.json` is
+managed; `settings.json`, layouts, and mods are left untouched.
+
+`keys.json` keeps each platform's default shortcuts and layers the same `Ctrl+G`
+prefix shortcuts as Herdr TUI on top (`ctrl-g t` new tab, `ctrl-g {`/`}` previous/next
+space, `ctrl-g [`/`]` previous/next agent, `ctrl-g shift+1..9` focus agent, `ctrl-g 1..9`
+and `ctrl-g p`/`n` tabs, `ctrl-g h`/`j`/`k`/`l` pane focus, `ctrl-g v`/`-` split,
+`ctrl-g x`/`z`/`b` close/zoom/sidebar, `ctrl-g w`/`s`/`?` picker/settings/help,
+`ctrl-g shift+n`/`w`/`d`/`t`/`x`/`p` space/tab/pane actions, and `ctrl-g ctrl-g` to
+send literal `Ctrl+G` to the terminal). Herdr TUI's `copy_mode` (`prefix+y`) and
+`last_pane` (`prefix+0`) have no direct `herdr-app` command equivalent.
 
 ## OMP
 
