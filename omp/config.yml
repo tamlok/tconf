@@ -16,3 +16,4 @@ tools:
   xdev: true
 dev:
   autoqaConsent: denied
+hideThinkingBlock: true
