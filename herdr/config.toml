@@ -3,7 +3,7 @@ onboarding = false
 [ui]
 pane_scrollbars = false
 mouse_capture = true
-copy_on_select = false
+copy_on_select = true
 
 [terminal]
 new_cwd = "~"

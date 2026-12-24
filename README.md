@@ -36,9 +36,7 @@ setup and `-Action config` copy `herdr/config.toml` to
 First-launch welcome/setup is disabled with top-level `onboarding = false`.
 Pane scrollbars are disabled with `ui.pane_scrollbars = false`.
 Herdr's mouse UI remains enabled with `ui.mouse_capture = true`.
-Automatic copying is disabled with `ui.copy_on_select = false`: drag or
-double-click selections remain until `Ctrl+C` (or `Cmd+C` when forwarded by
-the host terminal) copies and clears them.
+Automatic copying is enabled with `ui.copy_on_select = true`.
 New panes use the default shell and start in the user home directory (`terminal.new_cwd = "~"`).
 Use `"~"`, not `"home"`: Herdr 0.9.5's `"home"` policy only checks `HOME`, which
 may be unset on Windows; tilde expansion resolves `USERPROFILE` instead.
