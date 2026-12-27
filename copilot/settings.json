@@ -1,8 +1,11 @@
 {
   "theme": "default",
-  "model": "gpt-6-astra",
+  "model": "gemini-4-neon",
   "effortLevel": "high",
   "contextTier": "long_context",
+  "planModel": "gemini-4-neon",
+  "planEffortLevel": "high",
+  "planContextTier": "long_context",
   "stayInAutopilot": true,
   "allowedUrls": [
     "https://api.github.com",
