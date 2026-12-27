@@ -1,0 +1,20 @@
+{
+  "copy_on_select": true,
+  "zoom": 1.1,
+  "sounds": {
+    "enabled": true
+  },
+  "theme": {
+    "light": "paper",
+    "dark": "atom-one-dark"
+  },
+  "font": "SauceCodePro Nerd Font Mono",
+  "font_size": 14,
+  "font_ligatures": false,
+  "terminal_rtl": false,
+  "terminal_line_height": 1,
+  "terminal_cell_width": 1,
+  "terminal_scroll_speed": 1,
+  "pane_scrollbars": false,
+  "minimum_contrast": 1
+}

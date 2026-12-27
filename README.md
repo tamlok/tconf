@@ -14,7 +14,7 @@ From the repository root:
 ```
 
 These deploy the tracked WezTerm, OMP (including the checkpoint reviewer),
-GitHub Copilot CLI, Herdr App (`keys.json`), and Zellij configs. Re-running overwrites those configs.
+GitHub Copilot CLI, Herdr App (`keys.json`, `settings.json`), and Zellij configs. Re-running overwrites those configs.
 Claude, Kilo, Nushell, OpenCode, and Windows Terminal configs are no longer
 managed; existing copies are left untouched.
 
@@ -67,9 +67,13 @@ Experimental pane history is enabled. Zellij remains configured.
 Full setup installs `herdr-app` via Scoop (`extras/herdr-app`) on Windows, Homebrew
 (`brew install --cask herdr-app`) on macOS, and the official installer on Ubuntu.
 Both full setup and config-only setup copy `herdr-app/keys.json` (Windows/Linux) or
-`herdr-app/keys.macos.json` (macOS) to `keys.json` under `HERDR_APP_HOME`, else
-`XDG_CONFIG_HOME/herdr-app`, else `~/.config/herdr-app`. Only `keys.json` is
-managed; `settings.json`, layouts, and mods are left untouched.
+`herdr-app/keys.macos.json` (macOS) to `keys.json` and `herdr-app/settings.json` to
+`settings.json` under `HERDR_APP_HOME`, else `XDG_CONFIG_HOME/herdr-app`, else
+`~/.config/herdr-app`. Only `keys.json` and `settings.json` are managed; layouts,
+mods, and runtime state are left untouched. `settings.json` sets the font, zoom,
+terminal display options, and default `theme` (`atom-one-dark` dark / `paper` light),
+which applies to layouts that do not specify a theme unless overridden by a saved
+theme-picker selection in `layouts/.state/`.
 
 On Windows, full setup also configures Scoop to use its 64-bit AnyCPU `scoopcs`
 shim (`scoop config shim scoopcs`, followed by `scoop reset *` when switching
