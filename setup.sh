@@ -318,7 +318,7 @@ setup_config() {
         install_config "zellij/$(basename "$layout")" "$CONFIG_HOME/zellij/layouts/$(basename "$layout")"
     done
 
-    # herdr-app (only keys.json and settings.json are tracked; layouts, mods, and state stay untouched)
+    # herdr-app (only keys.json, settings.json, and shared.json are tracked; layouts, mods, and other state stay untouched)
     local herdr_app_keys="herdr-app/keys.json"
     if [ "$OS" = "macos" ]; then
         herdr_app_keys="herdr-app/keys.macos.json"
@@ -326,6 +326,7 @@ setup_config() {
     local herdr_app_dir="${HERDR_APP_HOME:-$CONFIG_HOME/herdr-app}"
     install_config "$herdr_app_keys" "$herdr_app_dir/keys.json"
     install_config "herdr-app/settings.json" "$herdr_app_dir/settings.json"
+    install_config "herdr-app/shared.json" "$herdr_app_dir/shared.json"
 
     git config --global user.name "Le Tan"
     git config --global user.email "tamlokveer@gmail.com"

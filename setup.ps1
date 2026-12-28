@@ -68,8 +68,8 @@ function Setup-Config
     Remove-If-Link "$herdrFolder\config.toml"
     Copy-Item -Force "$PSScriptRoot\herdr\config.toml" "$herdrFolder\config.toml"
 
-    # Herdr desktop app: only keys.json and settings.json are tracked; layouts, mods,
-    # and runtime state live in the same folder and must not be cleared.
+    # Herdr desktop app: only keys.json, settings.json, and shared.json are tracked;
+    # layouts, mods, and other runtime state live in the same folder and must not be cleared.
     # Match herdr-app's app_dir() resolution, checking User/Machine env vars too
     # so a fresh Scoop install in this session picks up HERDR_APP_HOME immediately.
     $herdrAppFolder = $env:HERDR_APP_HOME
@@ -93,6 +93,8 @@ function Setup-Config
     Copy-Item -Force "$PSScriptRoot\herdr-app\keys.json" "$herdrAppFolder\keys.json"
     Remove-If-Link "$herdrAppFolder\settings.json"
     Copy-Item -Force "$PSScriptRoot\herdr-app\settings.json" "$herdrAppFolder\settings.json"
+    Remove-If-Link "$herdrAppFolder\shared.json"
+    Copy-Item -Force "$PSScriptRoot\herdr-app\shared.json" "$herdrAppFolder\shared.json"
 }
 
 function Setup-Env
