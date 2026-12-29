@@ -217,6 +217,160 @@ install_herdr_app() {
     curl -fsSL https://releases.herdr.dev/app/install.sh | sh || warn "herdr-app install failed"
 }
 
+# Locate the `herdr-app` executable (PATH, ~/.local/bin, or macOS .app bundle).
+find_herdr_app_bin() {
+    if command -v herdr-app >/dev/null 2>&1; then
+        command -v herdr-app
+        return 0
+    fi
+    local candidate
+    for candidate in \
+        "$LOCAL_BIN/herdr-app" \
+        "/Applications/Herdr.app/Contents/MacOS/Herdr" \
+        "$HOME/Applications/Herdr.app/Contents/MacOS/Herdr"
+    do
+        if [ -x "$candidate" ]; then
+            printf '%s\n' "$candidate"
+            return 0
+        fi
+    done
+    return 1
+}
+
+herdr_app_baseline_ready() {
+    local dir="$1"
+    [ -f "$dir/mods/sheet-tabs/main.js" ] \
+        && [ -f "$dir/mods/sheet-side/main.js" ] \
+        && [ -f "$dir/mods/sheet-side/agents.js" ] \
+        && [ -f "$dir/layouts/main.json" ]
+}
+
+init_herdr_app_home() {
+    local herdr_app_dir="$1"
+    if herdr_app_baseline_ready "$herdr_app_dir"; then
+        return 0
+    fi
+    local herdr_bin
+    herdr_bin="$(find_herdr_app_bin)" || return 0
+
+    log "Initializing herdr-app workspace in $herdr_app_dir"
+    mkdir -p "$herdr_app_dir" || { warn "Could not create $herdr_app_dir"; return 0; }
+
+    local pid="" i=0
+    HERDR_APP_HOME="$herdr_app_dir" "$herdr_bin" >/dev/null 2>&1 &
+    pid=$!
+    while [ "$i" -lt 50 ]; do
+        if herdr_app_baseline_ready "$herdr_app_dir"; then
+            break
+        fi
+        if ! kill -0 "$pid" 2>/dev/null; then
+            break
+        fi
+        sleep 0.2
+        i=$((i + 1))
+    done
+    if kill -0 "$pid" 2>/dev/null; then
+        kill "$pid" 2>/dev/null || true
+        local wait_i=0
+        while [ "$wait_i" -lt 10 ] && kill -0 "$pid" 2>/dev/null; do
+            sleep 0.2
+            wait_i=$((wait_i + 1))
+        done
+        if kill -0 "$pid" 2>/dev/null; then
+            kill -9 "$pid" 2>/dev/null || true
+        fi
+    fi
+    wait "$pid" 2>/dev/null || true
+}
+
+# https://github.com/tamlok/herdr-coco
+# Clones (or upgrades via fast-forward pull) herdr-coco and deploys it into herdr_app_dir.
+install_herdr_coco() {
+    local herdr_app_dir="$1"
+    local herdr_bin
+    if ! command -v git >/dev/null 2>&1; then
+        warn "Skipping herdr-coco install: 'git' is not installed"
+        return 0
+    fi
+    if ! command -v node >/dev/null 2>&1; then
+        warn "Skipping herdr-coco install: 'node' is not installed"
+        return 0
+    fi
+    if ! herdr_bin="$(find_herdr_app_bin)"; then
+        warn "Skipping herdr-coco install: 'herdr-app' is not installed"
+        return 0
+    fi
+
+    if ! herdr_app_baseline_ready "$herdr_app_dir"; then
+        warn "Skipping herdr-coco install: herdr-app workspace in $herdr_app_dir is not initialized (launch herdr-app once and re-run setup)"
+        return 0
+    fi
+
+    local repo_url="https://github.com/tamlok/herdr-coco.git"
+    local coco_dir="${XDG_DATA_HOME:-$HOME/.local/share}/herdr-coco"
+
+    if [ -d "$coco_dir/.git" ]; then
+        local origin dirty
+        if ! origin="$(git -C "$coco_dir" remote get-url origin 2>/dev/null)"; then
+            warn "Skipping herdr-coco: could not read origin remote of $coco_dir"
+            return 0
+        fi
+        if [ "$origin" != "$repo_url" ] && [ "$origin" != "https://github.com/tamlok/herdr-coco" ]; then
+            warn "Skipping herdr-coco: $coco_dir origin '$origin' does not match $repo_url"
+            return 0
+        fi
+        if ! dirty="$(git -C "$coco_dir" status --porcelain 2>/dev/null)"; then
+            warn "Skipping herdr-coco: could not inspect git status of $coco_dir"
+            return 0
+        fi
+        if [ -n "$dirty" ]; then
+            warn "Skipping herdr-coco: $coco_dir has local modifications"
+            return 0
+        fi
+        log "Upgrading herdr-coco in $coco_dir"
+        git -C "$coco_dir" pull --ff-only origin HEAD \
+            || warn "herdr-coco git pull failed; redeploying existing local checkout"
+    elif [ -e "$coco_dir" ]; then
+        warn "Skipping herdr-coco: $coco_dir exists and is not a git repository"
+        return 0
+    else
+        log "Cloning herdr-coco into $coco_dir"
+        mkdir -p "$(dirname "$coco_dir")" || { warn "Could not create parent directory for $coco_dir"; return 0; }
+        git clone "$repo_url" "$coco_dir" || { warn "herdr-coco git clone failed"; return 0; }
+    fi
+
+    local installer="$coco_dir/scripts/install.mjs"
+    if [ ! -f "$installer" ]; then
+        warn "Skipping herdr-coco deploy: missing $installer"
+        return 0
+    fi
+
+    # Ensure `herdr-app` is resolvable on PATH (macOS .app bundles ship `Herdr`).
+    local bin_dir shim_dir=""
+    if [ "$(basename "$herdr_bin")" = "herdr-app" ]; then
+        bin_dir="$(dirname "$herdr_bin")"
+    else
+        shim_dir="$(mktemp -d)" || { warn "Could not create temp shim directory for herdr-app"; return 0; }
+        ln -s "$herdr_bin" "$shim_dir/herdr-app"
+        bin_dir="$shim_dir"
+    fi
+
+    local deploy_script='import { pathToFileURL } from "node:url"; const { deploy } = await import(pathToFileURL(process.argv[2]).href); await deploy({ herdrHome: process.argv[3], activate: false });'
+    if PATH="$bin_dir:$PATH" HERDR_APP_HOME="$herdr_app_dir" \
+        node --input-type=module -e "$deploy_script" -- herdr-coco-deploy "$installer" "$herdr_app_dir"; then
+        log "Deployed herdr-coco to $herdr_app_dir"
+        # Best-effort live layout switch if a Herdr window is currently running.
+        PATH="$bin_dir:$PATH" HERDR_APP_HOME="$herdr_app_dir" \
+            herdr-app do layout.switch --name main-coco >/dev/null 2>&1 || true
+    else
+        warn "herdr-coco deploy failed"
+    fi
+
+    if [ -n "$shim_dir" ]; then
+        rm -rf "$shim_dir"
+    fi
+}
+
 # https://zellij.dev/documentation/installation
 # Recommended when no OS package exists: cargo install --locked zellij.
 # Falls back to the prebuilt binary from the GitHub release page.
@@ -316,10 +470,11 @@ setup_config() {
         herdr_app_keys="herdr-app/keys.macos.json"
     fi
     local herdr_app_dir="${HERDR_APP_HOME:-$CONFIG_HOME/herdr-app}"
+    init_herdr_app_home "$herdr_app_dir"
     install_config "$herdr_app_keys" "$herdr_app_dir/keys.json"
     install_config "herdr-app/settings.json" "$herdr_app_dir/settings.json"
     install_config "herdr-app/shared.json" "$herdr_app_dir/shared.json"
-
+    install_herdr_coco "$herdr_app_dir"
     git config --global user.name "Le Tan"
     git config --global user.email "tamlokveer@gmail.com"
 }

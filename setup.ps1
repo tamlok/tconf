@@ -80,6 +80,7 @@ function Setup-Config
         }
     }
     New-Item -ItemType Directory -Force -Path $herdrAppFolder | Out-Null
+    Initialize-HerdrAppHome -herdrAppFolder $herdrAppFolder
     Write-Host "Copying config to $herdrAppFolder"
     Remove-If-Link "$herdrAppFolder\keys.json"
     Copy-Item -Force "$PSScriptRoot\herdr-app\keys.json" "$herdrAppFolder\keys.json"
@@ -87,6 +88,144 @@ function Setup-Config
     Copy-Item -Force "$PSScriptRoot\herdr-app\settings.json" "$herdrAppFolder\settings.json"
     Remove-If-Link "$herdrAppFolder\shared.json"
     Copy-Item -Force "$PSScriptRoot\herdr-app\shared.json" "$herdrAppFolder\shared.json"
+    Install-HerdrCoco -herdrAppFolder $herdrAppFolder
+}
+
+function Test-HerdrAppBaseline
+{
+    Param([string]$herdrAppFolder)
+
+    $required = @(
+        "mods\sheet-tabs\main.js",
+        "mods\sheet-side\main.js",
+        "mods\sheet-side\agents.js",
+        "layouts\main.json"
+    )
+    foreach ($rel in $required) {
+        if (-Not (Test-Path -LiteralPath (Join-Path $herdrAppFolder $rel))) {
+            return $false
+        }
+    }
+    return $true
+}
+
+function Initialize-HerdrAppHome
+{
+    Param([string]$herdrAppFolder)
+
+    if (Test-HerdrAppBaseline -herdrAppFolder $herdrAppFolder) {
+        return
+    }
+    if (-Not (Check-Command-Exists "herdr-app")) {
+        return
+    }
+
+    Write-Host "Initializing herdr-app workspace in $herdrAppFolder"
+    $prevHerdrAppHome = $env:HERDR_APP_HOME
+    $proc = $null
+    try {
+        $env:HERDR_APP_HOME = $herdrAppFolder
+        $proc = Start-Process -FilePath "herdr-app" -PassThru
+        for ($i = 0; $i -lt 50; $i++) {
+            if (Test-HerdrAppBaseline -herdrAppFolder $herdrAppFolder) {
+                break
+            }
+            if ($proc.HasExited) {
+                break
+            }
+            Start-Sleep -Milliseconds 200
+        }
+    } catch {
+        Write-Warning "Failed to launch herdr-app for workspace initialization: $_"
+    } finally {
+        if ($proc -and (-Not $proc.HasExited)) {
+            Start-Process -FilePath "taskkill.exe" -ArgumentList "/PID", $proc.Id, "/T", "/F" -WindowStyle Hidden -Wait -ErrorAction SilentlyContinue
+        }
+        $env:HERDR_APP_HOME = $prevHerdrAppHome
+    }
+}
+
+function Install-HerdrCoco
+{
+    Param([string]$herdrAppFolder)
+
+    foreach ($cmd in @("git", "node", "herdr-app")) {
+        if (-Not (Check-Command-Exists $cmd)) {
+            Write-Warning "Skipping herdr-coco install: '$cmd' is not on PATH"
+            return
+        }
+    }
+
+    if (-Not (Test-HerdrAppBaseline -herdrAppFolder $herdrAppFolder)) {
+        Write-Warning "Skipping herdr-coco install: herdr-app workspace in $herdrAppFolder is not initialized (launch herdr-app once and re-run setup)"
+        return
+    }
+
+    $repoUrl = "https://github.com/tamlok/herdr-coco.git"
+    $cocoDir = Join-Path $env:LOCALAPPDATA "herdr-coco"
+
+    if (Test-Path -LiteralPath (Join-Path $cocoDir ".git")) {
+        $origin = (& git -C $cocoDir remote get-url origin 2>$null | Out-String).Trim()
+        if ($LASTEXITCODE -ne 0 -or $origin -notin @($repoUrl, "https://github.com/tamlok/herdr-coco")) {
+            Write-Warning "Skipping herdr-coco: $cocoDir origin '$origin' does not match $repoUrl"
+            return
+        }
+        $dirty = (& git -C $cocoDir status --porcelain 2>$null | Out-String).Trim()
+        if ($LASTEXITCODE -ne 0) {
+            Write-Warning "Skipping herdr-coco: could not inspect git status of $cocoDir (exit $LASTEXITCODE)"
+            return
+        }
+        if ($dirty -ne '') {
+            Write-Warning "Skipping herdr-coco: $cocoDir has local modifications"
+            return
+        }
+        Write-Host "Upgrading herdr-coco in $cocoDir"
+        & git -C $cocoDir pull --ff-only origin HEAD
+        if ($LASTEXITCODE -ne 0) {
+            Write-Warning "herdr-coco git pull failed (exit $LASTEXITCODE); redeploying existing local checkout"
+        }
+    } elseif (Test-Path -LiteralPath $cocoDir) {
+        Write-Warning "Skipping herdr-coco: $cocoDir exists and is not a git repository"
+        return
+    } else {
+        Write-Host "Cloning herdr-coco into $cocoDir"
+        & git clone $repoUrl $cocoDir
+        if ($LASTEXITCODE -ne 0) {
+            Write-Warning "herdr-coco git clone failed (exit $LASTEXITCODE)"
+            return
+        }
+    }
+
+    $installer = Join-Path $cocoDir "scripts\install.mjs"
+    if (-Not (Test-Path -LiteralPath $installer)) {
+        Write-Warning "Skipping herdr-coco deploy: missing $installer"
+        return
+    }
+
+    $prevHerdrAppHome = $env:HERDR_APP_HOME
+    try {
+        $env:HERDR_APP_HOME = $herdrAppFolder
+        # Avoid double quotes in JS so Windows PowerShell 5.1 does not strip them.
+        $deployScript = 'import { pathToFileURL } from ''node:url''; const { deploy } = await import(pathToFileURL(process.argv[2]).href); await deploy({ herdrHome: process.argv[3], activate: false });'
+        & node --input-type=module -e $deployScript -- herdr-coco-deploy $installer $herdrAppFolder
+        if ($LASTEXITCODE -ne 0) {
+            Write-Warning "herdr-coco deploy failed (exit $LASTEXITCODE)"
+            return
+        }
+        Write-Host "Deployed herdr-coco to $herdrAppFolder"
+
+        # Best-effort live layout switch if a Herdr window is currently running.
+        try {
+            $prevEap = $ErrorActionPreference
+            $ErrorActionPreference = 'Continue'
+            $null = & herdr-app do layout.switch --name main-coco 2>&1
+        } catch {
+        } finally {
+            $ErrorActionPreference = $prevEap
+        }
+    } finally {
+        $env:HERDR_APP_HOME = $prevHerdrAppHome
+    }
 }
 
 function Setup-Env
