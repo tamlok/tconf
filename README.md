@@ -49,6 +49,7 @@ The prefix is `Ctrl+G`:
 |---|---|
 | `prefix+t` | New tab |
 | `prefix+y` | Copy mode |
+| `prefix+shift+s` | New workspace |
 | `prefix+{` | Previous workspace |
 | `prefix+}` | Next workspace |
 | `prefix+[` | Previous agent |
@@ -93,7 +94,7 @@ prefix shortcuts as Herdr TUI on top (`ctrl-g t` new tab, `ctrl-g o` new tab wit
 space, `ctrl-g [`/`]` previous/next agent, `ctrl-g shift+1..9` focus agent, `ctrl-g 1..9`
 and `ctrl-g p`/`n` tabs, `ctrl-g h`/`j`/`k`/`l` pane focus, `ctrl-g v`/`-` split,
 `ctrl-g x`/`z`/`b` close/zoom/sidebar, `ctrl-g w`/`s`/`?` picker/settings/help,
-`ctrl-g shift+n`/`w`/`d`/`t`/`x`/`p` space/tab/pane actions, and `ctrl-g ctrl-g` to
+`ctrl-g shift+s`/`w`/`d`/`t`/`x`/`p` space/tab/pane actions, and `ctrl-g ctrl-g` to
 send literal `Ctrl+G` to the terminal). Herdr TUI's `copy_mode` (`prefix+y`) and
 `last_pane` (`prefix+0`) have no direct `herdr-app` command equivalent.
 
