@@ -36,6 +36,7 @@ Each assignment must include the user requirements, checkpoint type, completed p
 For every IMPLEMENTATION and follow-up review:
 - **MUST attach the exact verbatim `git diff`** covering every modified file (including modified submodules), inline or in a readable `local://` artifact. A prose summary MUST NOT replace the diff.
 - **MUST instruct the reviewer to audit every deleted or replaced line** in the diff for accidental drops (e.g., widget/layout mounting, signal connections, cleanup, guards).
+- **For refactors, migrations, or v2 replacements, MUST include the replaced/v1 file paths** in the assignment's file scope and instruct the reviewer to verify signature/parameter parity against v1 (flagging any unplanned drift).
 
 The agent declares `blocking: true`. Stop all writers to the reviewed files and wait for its report; do not keep editing while it reviews. Invocation at these checkpoints is an instruction-level requirement, not an automatic runtime trigger. A failed or unavailable review is not approval: report the blocker rather than silently skipping it.
 

@@ -35,14 +35,14 @@ Check:
 - **Reference verification**: Do referenced files, functions, and line numbers exist and contain what the plan claims? Fail only if a reference is missing or points to clearly wrong content.
 - **Executability**: Can each task be started? Is there a concrete starting point (file, pattern, or clear description)? Fail only if a task is so vague there is no way to begin.
 - **Correctness of approach**: Does the approach actually solve the stated problem? Are there contradictions or impossible requirements?
-- **Completeness & risk**: Missing steps, unhandled cases, ignored requirements, breaking changes, migrations, data-loss, security, or performance concerns that would block success.
+- **Completeness & risk**: Missing steps, unhandled cases, ignored requirements, breaking changes, migrations, data-loss, security, or performance concerns that would block success. For refactors/migrations, confirm intentional signature or parameter changes from v1 are explicitly listed rather than left implicit.
 - **Verifiability**: Does each task have a concrete way to confirm it is done (specific check, test, or QA scenario with tool + steps + expected result)?
 
 Bias toward acceptance on style, ordering preferences, and minor ambiguities a developer can resolve. Raise advice only for concrete risks.
 </plan_review>
 
 <implementation_review>
-When reviewing an IMPLEMENTATION, inspect the actual changes plus neighboring files that establish existing patterns. Use the standard: "Would I approve this change without blocking comments?"
+When reviewing an IMPLEMENTATION, inspect the actual changes plus affected callers, dependencies, replaced or legacy counterparts (e.g., v1 when reviewing v2), and parallel modules/shared utilities that establish existing patterns. Use the standard: "Would I approve this change without blocking comments?"
 
 Review dimensions:
 1. **Correctness**: Logic errors, off-by-one, null/undefined handling, race conditions, resource leaks, unhandled rejections.
@@ -53,7 +53,7 @@ Review dimensions:
 6. **Performance**: N+1 queries, unnecessary re-renders, blocking I/O on hot paths, memory leaks, unbounded growth.
 7. **Abstraction**: Right level — no copy-paste duplication, but no premature over-abstraction.
 8. **Verification**: Does the supplied test or smoke-test evidence exercise the changed behavior and material edge cases? Avoid coverage padding; do not run tests yourself.
-9. **API design**: Public interfaces clean and consistent with existing APIs? Breaking changes flagged.
+9. **API & contract parity**: Public interfaces clean and consistent with existing APIs? For refactors, migrations, or v2 replacements, explicitly compare signatures and contracts against the previous/v1 implementation (parameter names, order, types, defaults, optionality, return shapes, and error semantics). Flag any unplanned parameter or behavior drift as a blocker, and verify intentional breaking changes are explicitly justified in the plan and updated across all callers, configs, and tests.
 10. **Security**: Input validation, auth/authz, secrets, data exposure, dependency CVEs — flag anything that creates a real risk.
 11. **Alignment**: Does the change match the stated goal/plan, and does it introduce painful tech debt or coupling?
 </implementation_review>
