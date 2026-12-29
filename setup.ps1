@@ -206,23 +206,14 @@ function Install-HerdrCoco
     try {
         $env:HERDR_APP_HOME = $herdrAppFolder
         # Avoid double quotes in JS so Windows PowerShell 5.1 does not strip them.
-        $deployScript = 'import { pathToFileURL } from ''node:url''; const { deploy } = await import(pathToFileURL(process.argv[2]).href); await deploy({ herdrHome: process.argv[3], activate: false });'
+        # Persist layout in shared.json (for when Herdr is closed) and attempt a best-effort live switch.
+        $deployScript = 'import fs from ''node:fs/promises''; import path from ''node:path''; import { execFileSync } from ''node:child_process''; import { pathToFileURL } from ''node:url''; const home = process.argv[3]; const { deploy } = await import(pathToFileURL(process.argv[2]).href); await deploy({ herdrHome: home, activate: false }); const sp = path.join(home, ''shared.json''); let shared = {}; try { shared = JSON.parse(await fs.readFile(sp, ''utf8'')); } catch (e) { if (e?.code !== ''ENOENT'') throw e; } if (!shared || typeof shared !== ''object'' || Array.isArray(shared)) throw new Error(''shared.json is not a JSON object''); shared.layout = ''main-coco''; await fs.writeFile(sp, JSON.stringify(shared, null, 2) + ''\n'', ''utf8''); try { execFileSync(''herdr-app'', [''do'', ''layout.switch'', JSON.stringify({ name: ''main-coco'' })], { stdio: ''ignore'', timeout: 5000 }); } catch {}'
         & node --input-type=module -e $deployScript -- herdr-coco-deploy $installer $herdrAppFolder
         if ($LASTEXITCODE -ne 0) {
             Write-Warning "herdr-coco deploy failed (exit $LASTEXITCODE)"
             return
         }
         Write-Host "Deployed herdr-coco to $herdrAppFolder"
-
-        # Best-effort live layout switch if a Herdr window is currently running.
-        try {
-            $prevEap = $ErrorActionPreference
-            $ErrorActionPreference = 'Continue'
-            $null = & herdr-app do layout.switch --name main-coco 2>&1
-        } catch {
-        } finally {
-            $ErrorActionPreference = $prevEap
-        }
     } finally {
         $env:HERDR_APP_HOME = $prevHerdrAppHome
     }

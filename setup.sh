@@ -355,13 +355,11 @@ install_herdr_coco() {
         bin_dir="$shim_dir"
     fi
 
-    local deploy_script='import { pathToFileURL } from "node:url"; const { deploy } = await import(pathToFileURL(process.argv[2]).href); await deploy({ herdrHome: process.argv[3], activate: false });'
+    # Persist layout in shared.json (for when Herdr is closed) and attempt a best-effort live switch.
+    local deploy_script='import fs from "node:fs/promises"; import path from "node:path"; import { execFileSync } from "node:child_process"; import { pathToFileURL } from "node:url"; const home = process.argv[3]; const { deploy } = await import(pathToFileURL(process.argv[2]).href); await deploy({ herdrHome: home, activate: false }); const sp = path.join(home, "shared.json"); let shared = {}; try { shared = JSON.parse(await fs.readFile(sp, "utf8")); } catch (e) { if (e?.code !== "ENOENT") throw e; } if (!shared || typeof shared !== "object" || Array.isArray(shared)) throw new Error("shared.json is not a JSON object"); shared.layout = "main-coco"; await fs.writeFile(sp, JSON.stringify(shared, null, 2) + "\n", "utf8"); try { execFileSync("herdr-app", ["do", "layout.switch", JSON.stringify({ name: "main-coco" })], { stdio: "ignore", timeout: 5000 }); } catch {}'
     if PATH="$bin_dir:$PATH" HERDR_APP_HOME="$herdr_app_dir" \
         node --input-type=module -e "$deploy_script" -- herdr-coco-deploy "$installer" "$herdr_app_dir"; then
         log "Deployed herdr-coco to $herdr_app_dir"
-        # Best-effort live layout switch if a Herdr window is currently running.
-        PATH="$bin_dir:$PATH" HERDR_APP_HOME="$herdr_app_dir" \
-            herdr-app do layout.switch --name main-coco >/dev/null 2>&1 || true
     else
         warn "herdr-coco deploy failed"
     fi
