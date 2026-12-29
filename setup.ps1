@@ -55,14 +55,6 @@ function Setup-Config
     Remove-If-Link "$copilotFolder\settings.json"
     Copy-Item -Force "$PSScriptRoot\copilot\settings.json" $copilotFolder
 
-    $zellijFolder = "$env:APPDATA\Zellij\config"
-    $zellijLayoutFolder = "$zellijFolder\layouts"
-    Write-Host "Copying config to $zellijFolder and $zellijLayoutFolder"
-    New-Item -ItemType Directory -Force -Path $zellijFolder | Out-Null
-    Copy-Item -Force "$PSScriptRoot\zellij\config.kdl" $zellijFolder
-    New-Item -ItemType Directory -Force -Path $zellijLayoutFolder | Out-Null
-    Copy-Item -Force "$PSScriptRoot\zellij\l_*.kdl" $zellijLayoutFolder
-
     $herdrFolder = "$env:APPDATA\herdr"
     New-Item -ItemType Directory -Force -Path $herdrFolder | Out-Null
     Remove-If-Link "$herdrFolder\config.toml"

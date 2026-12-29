@@ -310,14 +310,6 @@ setup_config() {
     # copilot CLI (~/.copilot is not XDG-based)
     install_config "copilot/settings.json" "$HOME/.copilot/settings.json"
 
-    # zellij
-    install_config "zellij/config.kdl" "$CONFIG_HOME/zellij/config.kdl"
-    local layout
-    for layout in "$SCRIPT_DIR"/zellij/l_*.kdl; do
-        [ -e "$layout" ] || continue
-        install_config "zellij/$(basename "$layout")" "$CONFIG_HOME/zellij/layouts/$(basename "$layout")"
-    done
-
     # herdr-app (only keys.json, settings.json, and shared.json are tracked; layouts, mods, and other state stay untouched)
     local herdr_app_keys="herdr-app/keys.json"
     if [ "$OS" = "macos" ]; then
