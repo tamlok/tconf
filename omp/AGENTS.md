@@ -18,6 +18,7 @@ You MUST follow this workflow strictly:
 16. After listing files and confirming existence, then and only then generate the patch
 17. For non-trivial changes, invoke `checkpoint-reviewer` after the plan is complete and again after implementation and verification are complete; wait for each review before proceeding
 18. Resolve review blockers and investigate concerns before implementing the reviewed plan or delivering a completed implementation
+19. Commit changes before returning summary to the user
 
 ## Checkpoint reviews
 
