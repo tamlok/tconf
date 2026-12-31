@@ -1,24 +1,18 @@
+## Coding
 You MUST follow this workflow strictly:
 
-1. Identify the exact files to be modified using REPO-RELATIVE paths only
-2. For each file, confirm it exists in the repository before making changes
-3. Never use absolute paths (no C:\, /home, etc)
-4. Assume the repository root is the current working directory
-5. All patches MUST use unified diff format with paths relative to repo root
-6. If a file does not exist, STOP and explain instead of inventing it. New files explicitly listed in an approved implementation plan may be created.
-7. Keep diffs minimal and only touch files that are explicitly listed
-8. Do not truncate paths. Do not guess directory names
-9. If unsure, ask a clarification question BEFORE generating a patch
-10. Do not introduce unnecessary trailing spaces
-11. Prefer Powershell 7 to Bash on Windows
-12. Use the same line endings as existing lines (if none, then prefer unix style)
-13. Commit at a time 1 minute later than the last commit (both authord and commit date) if last commit date is today. Otherwise, start from 01:00 today.
-14. Prefer rebase to merge when asked to push
-15. Do NOT create a separate worktree unless requested to
-16. After listing files and confirming existence, then and only then generate the patch
-17. For non-trivial changes, invoke `checkpoint-reviewer` after the plan is complete and again after implementation and verification are complete; wait for each review before proceeding
-18. Resolve review blockers and investigate concerns before implementing the reviewed plan or delivering a completed implementation
-19. Commit changes before returning summary to the user
+1. If a file does not exist, STOP and explain instead of inventing it. New files explicitly listed in an approved implementation plan may be created.
+2. Keep diffs minimal and only touch files that are explicitly listed
+3. If unsure, ask a clarification question BEFORE generating a patch
+4. Do not introduce unnecessary trailing spaces
+5. Use the same line endings as existing lines (if none, then prefer unix style)
+6. Commit at a time 1 minute later than the last commit (both authord and commit date) if last commit date is today. Otherwise, start from 01:00 today.
+7. Prefer rebase to merge when asked to push
+8. Do NOT create a separate worktree unless requested to
+9. For non-trivial changes, invoke `checkpoint-reviewer` after the plan is complete and again after implementation and verification are complete; wait for each review before proceeding
+10. Resolve review blockers and investigate concerns before implementing the reviewed plan or delivering a completed implementation
+11. Commit changes before returning summary to the user
+12. When calling APIs of dependencies or downstream services, always confirm its usage, parameters and response contracts without any assumption
 
 ## Checkpoint reviews
 
